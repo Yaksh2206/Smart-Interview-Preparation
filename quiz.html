@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Quiz | SmartPrep</title>
+	<link rel="stylesheet" href="style.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+	<nav>
+		<a href="index.html" class="logo">
+			<i class="fas fa-graduation-cap"></i>
+			SmartPrep
+		</a>
+		<div class="nav-links">
+			<a href="index.html">Home</a>
+			<a href="quiz.html" class="active">Quiz</a>
+			<a href="dashboard.html">Dashboard</a>
+		</div>
+	</nav>
+
+	<main>
+		<div id="setup-box" class="quiz-container animate-fade">
+			<h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 1.5rem; text-align: center;">Quiz Setup</h2>
+
+			<div style="margin-bottom: 1.5rem;">
+				<label style="display: block; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-muted);">Select
+					Subject</label>
+				<select id="subject-select"
+					style="width: 100%; padding: 1rem; border-radius: var(--radius); border: 1px solid var(--border); font-size: 1rem;">
+					<option value="All">All Subjects</option>
+					<option value="HTML">HTML</option>
+					<option value="CSS">CSS</option>
+					<option value="JavaScript">JavaScript</option>
+					<option value="DBMS">DBMS</option>
+					<option value="OS">Operating Systems</option>
+					<option value="DSA">DSA (Java/C++)</option>
+				</select>
+			</div>
+
+			<div style="margin-bottom: 2rem;">
+				<label style="display: block; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-muted);">Select
+					Difficulty</label>
+				<select id="difficulty-select"
+					style="width: 100%; padding: 1rem; border-radius: var(--radius); border: 1px solid var(--border); font-size: 1rem;">
+					<option value="All">Mixed</option>
+					<option value="Easy">Beginner</option>
+					<option value="Medium">Intermediate</option>
+					<option value="Hard">Advanced</option>
+				</select>
+			</div>
+
+			<button id="start-btn" class="btn btn-primary" style="width: 100%; padding: 1.25rem;">
+				<i class="fas fa-play"></i> Start Quiz
+			</button>
+		</div>
+
+		<div class="quiz-container animate-fade" id="quiz-box" style="display: none;">
+			<div class="quiz-header">
+				<span id="progress">Question 1 / 10</span>
+				<span id="timer">
+					<i class="far fa-clock"></i> Time: 15s
+				</span>
+			</div>
+			<div id="question-area" class="question-box">
+				<h2 id="question-text">Loading question...</h2>
+				<div class="options-container" id="options-container"></div>
+				<div id="solution-box" class="solution-box"></div>
+			</div>
+			<div style="display: flex; justify-content: flex-end; gap: 1rem;">
+				<button id="next-btn" class="btn btn-primary" style="display: none;">
+					Next Question <i class="fas fa-arrow-right"></i>
+				</button>
+			</div>
+		</div>
+
+		<div class="quiz-container animate-fade" id="result-box" style="display: none; text-align: center;">
+			<div style="margin-bottom: 2rem;">
+				<i class="fas fa-trophy fa-5x" style="color: #fbbf24; margin-bottom: 1.5rem;"></i>
+				<h2 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem;">Quiz Completed!</h2>
+				<p style="color: var(--text-muted); font-size: 1.1rem;">Excellent effort! Here's how you performed.</p>
+			</div>
+
+			<div style="background: #f8fafc; padding: 2rem; border-radius: var(--radius); margin-bottom: 2.5rem;">
+				<p style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem;">Your Final Score</p>
+				<p style="font-size: 4rem; font-weight: 800; color: var(--primary-dark); line-height: 1;">
+					<span id="final-score">0</span><span id="total-score-display"
+						style="font-size: 1.5rem; color: var(--text-muted);">/10</span>
+				</p>
+			</div>
+
+			<div style="display: flex; justify-content: center; gap: 1.5rem;">
+				<a href="quiz.html" class="btn btn-primary">
+					<i class="fas fa-redo"></i> Try Again
+				</a>
+				<a href="dashboard.html" class="btn btn-outline">
+					<i class="fas fa-chart-bar"></i> View Dashboard
+				</a>
+			</div>
+		</div>
+	</main>
+
+	<footer>
+		<p>&copy; 2026 SmartPrep. All rights reserved.</p>
+	</footer>
+
+	<script src="quiz.js"></script>
+</body>
+
+</html>

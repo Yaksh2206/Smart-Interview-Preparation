@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Dashboard | SmartPrep</title>
+		<link rel="stylesheet" href="style.css">
+		<link rel="stylesheet"
+			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	</head>
+
+	<body>
+		<nav>
+			<a href="index.html" class="logo">
+				<i class="fas fa-graduation-cap"></i>
+				SmartPrep
+			</a>
+			<div class="nav-links">
+				<a href="index.html">Home</a>
+				<a href="quiz.html">Quiz</a>
+				<a href="dashboard.html" class="active">Dashboard</a>
+			</div>
+		</nav>
+
+		<main
+			style="padding: 4rem 5%; max-width: 1200px; margin: 0 auto; width: 100%;">
+			<div class="dashboard-header animate-fade">
+				<div>
+					<h1
+						style="font-size: 2.5rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 0.5rem;">Your
+						Performance
+						Dashboard</h1>
+					<p style="color: var(--text-muted); font-size: 1.1rem;">Track your progress
+						and analyze your interview
+						readiness.</p>
+				</div>
+				<a href="quiz.html" class="btn btn-primary">
+					<i class="fas fa-play"></i>
+					Start New Quiz
+				</a>
+			</div>
+
+			<div id="no-history"
+				style="display: none; text-align: center; padding: 6rem 3rem; background: white; border-radius: 20px; box-shadow: var(--shadow-md); border: 1px solid var(--border);"
+				class="animate-fade">
+				<div
+					style="width: 80px; height: 80px; background: #f1f5f9; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem;">
+					<i class="fas fa-history fa-2x" style="color: var(--text-muted);"></i>
+				</div>
+				<h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem;">No
+					Quiz History Found</h2>
+				<p style="color: var(--text-muted); margin-bottom: 2rem;">Start your first
+					quiz to see your progress and
+					performance analytics!</p>
+				<a href="quiz.html" class="btn btn-primary">Start Your First Quiz</a>
+			</div>
+
+			<div class="dashboard-grid" id="history-container">
+			</div>
+		</main>
+
+		<footer>
+			<p>&copy; 2026 SmartPrep. All rights reserved.</p>
+		</footer>
+
+		<script>
+		function loadHistory() {
+			const history = JSON.parse(localStorage.getItem('quizHistory') || '[]');
+			const container = document.getElementById('history-container');
+			const noHistory = document.getElementById('no-history');
+
+			if (history.length === 0) {
+				noHistory.style.display = 'block';
+				return;
+			}
+
+			const subjectStudyMap = {
+				"HTML": "Focus on semantic elements, accessibility (ARIA), and form validation.",
+				"CSS": "Review Flexbox, Grid layout, and CSS specificity rules.",
+				"JavaScript": "Deep dive into ES6+ features, Closures, and Async/Await.",
+				"DBMS": "Practice SQL Joins, Normalization, and ACID properties.",
+				"OS": "Study Process Scheduling, Memory Management, and Deadlocks.",
+				"DSA": "Focus on Time Complexity (Big O) and common patterns like recursion.",
+				"All": "Review a mix of core fundamentals across all web technologies."
+			};
+
+			[...history].reverse().forEach((item, index) => {
+				const card = document.createElement('div');
+				card.className = 'history-card animate-fade';
+				card.style.animationDelay = `${index * 0.1}s`;
+
+				const percentage = Math.round((item.score / item.total) * 100);
+
+				// Use the saved category, or fall back to "Quiz" if it's missing from old data
+				const subject = item.category || "Quiz";
+
+				let status = { color: '#ef4444', bg: '#fee2e2', icon: "fa-times-circle" };
+				let performanceText = "";
+
+				if (percentage >= 80) {
+					status = { color: '#10b981', bg: '#d1fae5', icon: "fa-check-circle" };
+					performanceText = "Excellent work! You have a strong grasp of these concepts.";
+				} else if (percentage >= 50) {
+					status = { color: '#f59e0b', bg: '#fef3c7', icon: "fa-info-circle" };
+					performanceText = "Good effort. Some areas still need refinement.";
+				} else {
+					performanceText = "Review required. You should revisit the fundamentals.";
+				}
+
+				const technicalAdvice = subjectStudyMap[subject] || "Review your incorrect answers to improve.";
+
+				card.innerHTML = `
+			<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+				<div>
+					<p style="color: var(--text-muted); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.25rem;">
+						${subject} Assessment
+					</p>
+					<h3 style="font-size: 1.4rem; font-weight: 800;">Score: ${item.score} / ${item.total}</h3>
+				</div>
+				<span class="score-badge" style="color: ${status.color}; background: ${status.bg};">
+					${percentage}%
+				</span>
+			</div>
+
+			<div style="background: #f8fafc; padding: 0.85rem; border-radius: 8px; margin-bottom: 1rem; border-left: 4px solid ${status.color};">
+				<p style="font-size: 0.85rem; color: var(--text-main); line-height: 1.5; margin-bottom: 0.5rem;">
+					<i class="fas ${status.icon}" style="color: ${status.color}; margin-right: 5px;"></i>
+					<strong>AI Insight:</strong> ${performanceText}
+				</p>
+				<p style="font-size: 0.8rem; color: var(--text-muted); font-style: italic;">
+					Recommendation: ${technicalAdvice}
+				</p>
+			</div>
+
+			<div style="display: flex; align-items: center; gap: 0.75rem; color: var(--text-muted); font-size: 0.85rem;">
+				<i class="far fa-calendar-alt"></i>
+				${item.date}
+			</div>
+            `;
+				container.appendChild(card);
+			});
+		}
+		loadHistory();
+
+	</script>
+	</body>
+
+</html>
