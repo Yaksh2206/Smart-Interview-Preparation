@@ -66,7 +66,7 @@
 
   </main>
 
-  <script>
+  <!-- <script>
     
     let API_KEY = '';
     let conversationHistory = [];
@@ -184,6 +184,111 @@
       }
     };
 
+    document.getElementById('start-btn').addEventListener('click', startInterview);
+    document.getElementById('end-btn').addEventListener('click', () => location.reload());
+  </script> -->
+
+  <script src="https://js.puter.com/v2/"></script>
+    <script>
+    // Ensure SpeechRecognition is supported
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    const synth = window.speechSynthesis;
+
+    recognition.continuous = false;
+    recognition.lang = 'en-US';
+
+    // Pre-load voices
+    window.speechSynthesis.getVoices();
+
+    let conversationHistory = [];
+    let systemPrompt = '';
+
+    async function startInterview() {
+      // Hide any previous errors
+      const errorEl = document.getElementById('setup-error');
+      if (errorEl) errorEl.style.display = 'none';
+
+      const topic = document.getElementById('topic-select').value;
+
+      systemPrompt = `You are a professional technical interviewer for a ${topic} role. 
+    Rules: 1. Ask ONE question at a time. 2. Brief feedback only. 3. Under 50 words. 4. Wrap up after 5 questions.`;
+
+      // Initialize conversation history with the system instruction
+      conversationHistory = [
+        { role: 'system', content: systemPrompt }
+      ];
+
+      document.getElementById('setup-interview').style.display = 'none';
+      document.getElementById('interview-room').style.display = 'block';
+
+      const greeting = await getAIResponse("Introduce yourself and ask the first question.");
+      speak(greeting);
+    }
+
+    async function getAIResponse(userText) {
+      if (userText) {
+        conversationHistory.push({ role: 'user', content: userText });
+      }
+
+      try {
+        // Pass the entire conversation history directly to Puter
+        const response = await puter.ai.chat(conversationHistory);
+
+        // Puter returns an object with a message property or a string directly
+        const assistantText = response?.message?.content || response.toString();
+
+        // Add AI's response to the history so it remembers the context
+        conversationHistory.push({ role: 'assistant', content: assistantText });
+
+        return assistantText;
+
+      } catch (error) {
+        console.error('Puter AI Error:', error);
+        return "I seem to have lost connection. Could you repeat that?";
+      }
+    }
+
+    function speak(text) {
+      // Remove markdown formatting that shouldn't be spoken
+      const cleanText = text.replace(/[*#]/g, '');
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+
+      const statusText = document.getElementById('ai-status');
+      const ring = document.getElementById('status-ring');
+
+      statusText.innerText = 'Interviewer is speaking...';
+      ring.classList.add('active');
+
+      utterance.onend = () => {
+        statusText.innerText = 'Listening to you...';
+        ring.classList.remove('active');
+        try {
+          recognition.start();
+        } catch (e) {
+          console.error("Microphone start error:", e);
+        }
+      };
+
+      synth.speak(utterance);
+    }
+
+    recognition.onresult = async (event) => {
+      const transcript = event.results[0][0].transcript;
+      document.getElementById('live-caption').innerText = `You said: "${transcript}"`;
+      document.getElementById('ai-status').innerText = 'Analyzing...';
+
+      const aiReply = await getAIResponse(transcript);
+      speak(aiReply);
+    };
+
+    recognition.onerror = (event) => {
+      if (event.error === 'not-allowed') {
+        document.getElementById('ai-status').innerText = '⚠️ Mic blocked. Click the lock icon in the URL bar to allow.';
+      }
+    };
+
+    // Event Listeners
     document.getElementById('start-btn').addEventListener('click', startInterview);
     document.getElementById('end-btn').addEventListener('click', () => location.reload());
   </script>
